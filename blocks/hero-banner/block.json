@@ -1,6 +1,6 @@
 {
   "apiVersion": 2,
-  "name": "mytheme/hero-banner",
+  "name": "acf/hero-banner",
   "title": "Hero Banner",
   "style": "my-tailwind",
   "category": "formatting",

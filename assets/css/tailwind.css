@@ -1,3 +1,10 @@
+/*
+Theme Name: My Tailwind Theme
+Author: You
+Version: 1.0.0
+Requires at least: 6.4
+*/
+
 /*! tailwindcss v4.1.10 | MIT License | https://tailwindcss.com */
 @layer properties;
 @layer theme, base, components, utilities;
