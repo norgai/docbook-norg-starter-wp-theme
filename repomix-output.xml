@@ -1,0 +1,1146 @@
+This file is a merged representation of a subset of the codebase, containing specifically included files and files not matching ignore patterns, combined into a single document by Repomix.
+The content has been processed where empty lines have been removed.
+
+<directory_structure>
+inc/
+  custom-header.php
+  customizer.php
+  jetpack.php
+  template-functions.php
+  template-tags.php
+js/
+  customizer.js
+  navigation.js
+languages/
+  my-tailwind-theme.pot
+  readme.txt
+tailwind/
+  tailwind.config.js
+template-parts/
+  content-none.php
+  content-page.php
+  content-search.php
+  content.php
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="inc/custom-header.php">
+<?php
+/**
+ * Sample implementation of the Custom Header feature
+ *
+ * You can add an optional custom header image to header.php like so ...
+ *
+	<?php the_header_image_tag(); ?>
+ *
+ * @link https://developer.wordpress.org/themes/functionality/custom-headers/
+ *
+ * @package My_Tailwind_Theme
+ */
+/**
+ * Set up the WordPress core custom header feature.
+ *
+ * @uses my_tailwind_theme_header_style()
+ */
+function my_tailwind_theme_custom_header_setup() {
+	add_theme_support(
+		'custom-header',
+		apply_filters(
+			'my_tailwind_theme_custom_header_args',
+			array(
+				'default-image'      => '',
+				'default-text-color' => '000000',
+				'width'              => 1000,
+				'height'             => 250,
+				'flex-height'        => true,
+				'wp-head-callback'   => 'my_tailwind_theme_header_style',
+			)
+		)
+	);
+}
+add_action( 'after_setup_theme', 'my_tailwind_theme_custom_header_setup' );
+if ( ! function_exists( 'my_tailwind_theme_header_style' ) ) :
+	/**
+	 * Styles the header image and text displayed on the blog.
+	 *
+	 * @see my_tailwind_theme_custom_header_setup().
+	 */
+	function my_tailwind_theme_header_style() {
+		$header_text_color = get_header_textcolor();
+		/*
+		 * If no custom options for text are set, let's bail.
+		 * get_header_textcolor() options: Any hex value, 'blank' to hide text. Default: add_theme_support( 'custom-header' ).
+		 */
+		if ( get_theme_support( 'custom-header', 'default-text-color' ) === $header_text_color ) {
+			return;
+		}
+		// If we get this far, we have custom styles. Let's do this.
+		?>
+		<style type="text/css">
+		<?php
+		// Has the text been hidden?
+		if ( ! display_header_text() ) :
+			?>
+			.site-title,
+			.site-description {
+				position: absolute;
+				clip: rect(1px, 1px, 1px, 1px);
+				}
+			<?php
+			// If the user has set a custom color for the text use that.
+		else :
+			?>
+			.site-title a,
+			.site-description {
+				color: #<?php echo esc_attr( $header_text_color ); ?>;
+			}
+		<?php endif; ?>
+		</style>
+		<?php
+	}
+endif;
+</file>
+
+<file path="inc/customizer.php">
+<?php
+/**
+ * My Tailwind Theme Theme Customizer
+ *
+ * @package My_Tailwind_Theme
+ */
+/**
+ * Add postMessage support for site title and description for the Theme Customizer.
+ *
+ * @param WP_Customize_Manager $wp_customize Theme Customizer object.
+ */
+function my_tailwind_theme_customize_register( $wp_customize ) {
+	$wp_customize->get_setting( 'blogname' )->transport         = 'postMessage';
+	$wp_customize->get_setting( 'blogdescription' )->transport  = 'postMessage';
+	$wp_customize->get_setting( 'header_textcolor' )->transport = 'postMessage';
+	if ( isset( $wp_customize->selective_refresh ) ) {
+		$wp_customize->selective_refresh->add_partial(
+			'blogname',
+			array(
+				'selector'        => '.site-title a',
+				'render_callback' => 'my_tailwind_theme_customize_partial_blogname',
+			)
+		);
+		$wp_customize->selective_refresh->add_partial(
+			'blogdescription',
+			array(
+				'selector'        => '.site-description',
+				'render_callback' => 'my_tailwind_theme_customize_partial_blogdescription',
+			)
+		);
+	}
+}
+add_action( 'customize_register', 'my_tailwind_theme_customize_register' );
+/**
+ * Render the site title for the selective refresh partial.
+ *
+ * @return void
+ */
+function my_tailwind_theme_customize_partial_blogname() {
+	bloginfo( 'name' );
+}
+/**
+ * Render the site tagline for the selective refresh partial.
+ *
+ * @return void
+ */
+function my_tailwind_theme_customize_partial_blogdescription() {
+	bloginfo( 'description' );
+}
+/**
+ * Binds JS handlers to make Theme Customizer preview reload changes asynchronously.
+ */
+function my_tailwind_theme_customize_preview_js() {
+	wp_enqueue_script( 'my-tailwind-theme-customizer', get_template_directory_uri() . '/js/customizer.js', array( 'customize-preview' ), _S_VERSION, true );
+}
+add_action( 'customize_preview_init', 'my_tailwind_theme_customize_preview_js' );
+</file>
+
+<file path="inc/jetpack.php">
+<?php
+/**
+ * Jetpack Compatibility File
+ *
+ * @link https://jetpack.com/
+ *
+ * @package My_Tailwind_Theme
+ */
+/**
+ * Jetpack setup function.
+ *
+ * See: https://jetpack.com/support/infinite-scroll/
+ * See: https://jetpack.com/support/responsive-videos/
+ * See: https://jetpack.com/support/content-options/
+ */
+function my_tailwind_theme_jetpack_setup() {
+	// Add theme support for Infinite Scroll.
+	add_theme_support(
+		'infinite-scroll',
+		array(
+			'container' => 'main',
+			'render'    => 'my_tailwind_theme_infinite_scroll_render',
+			'footer'    => 'page',
+		)
+	);
+	// Add theme support for Responsive Videos.
+	add_theme_support( 'jetpack-responsive-videos' );
+	// Add theme support for Content Options.
+	add_theme_support(
+		'jetpack-content-options',
+		array(
+			'post-details' => array(
+				'stylesheet' => 'my-tailwind-theme-style',
+				'date'       => '.posted-on',
+				'categories' => '.cat-links',
+				'tags'       => '.tags-links',
+				'author'     => '.byline',
+				'comment'    => '.comments-link',
+			),
+			'featured-images' => array(
+				'archive' => true,
+				'post'    => true,
+				'page'    => true,
+			),
+		)
+	);
+}
+add_action( 'after_setup_theme', 'my_tailwind_theme_jetpack_setup' );
+if ( ! function_exists( 'my_tailwind_theme_infinite_scroll_render' ) ) :
+	/**
+	 * Custom render function for Infinite Scroll.
+	 */
+	function my_tailwind_theme_infinite_scroll_render() {
+		while ( have_posts() ) {
+			the_post();
+			if ( is_search() ) :
+				get_template_part( 'template-parts/content', 'search' );
+			else :
+				get_template_part( 'template-parts/content', get_post_type() );
+			endif;
+		}
+	}
+endif;
+</file>
+
+<file path="inc/template-functions.php">
+<?php
+/**
+ * Functions which enhance the theme by hooking into WordPress
+ *
+ * @package My_Tailwind_Theme
+ */
+/**
+ * Adds custom classes to the array of body classes.
+ *
+ * @param array $classes Classes for the body element.
+ * @return array
+ */
+function my_tailwind_theme_body_classes( $classes ) {
+	// Adds a class of hfeed to non-singular pages.
+	if ( ! is_singular() ) {
+		$classes[] = 'hfeed';
+	}
+	// Adds a class of no-sidebar when there is no sidebar present.
+	if ( ! is_active_sidebar( 'sidebar-1' ) ) {
+		$classes[] = 'no-sidebar';
+	}
+	return $classes;
+}
+add_filter( 'body_class', 'my_tailwind_theme_body_classes' );
+/**
+ * Add a pingback url auto-discovery header for single posts, pages, or attachments.
+ */
+function my_tailwind_theme_pingback_header() {
+	if ( is_singular() && pings_open() ) {
+		printf( '<link rel="pingback" href="%s">', esc_url( get_bloginfo( 'pingback_url' ) ) );
+	}
+}
+add_action( 'wp_head', 'my_tailwind_theme_pingback_header' );
+</file>
+
+<file path="inc/template-tags.php">
+<?php
+/**
+ * Custom template tags for this theme
+ *
+ * Eventually, some of the functionality here could be replaced by core features.
+ *
+ * @package My_Tailwind_Theme
+ */
+if ( ! function_exists( 'my_tailwind_theme_posted_on' ) ) :
+	/**
+	 * Prints HTML with meta information for the current post-date/time.
+	 */
+	function my_tailwind_theme_posted_on() {
+		$time_string = '<time class="entry-date published updated" datetime="%1$s">%2$s</time>';
+		if ( get_the_time( 'U' ) !== get_the_modified_time( 'U' ) ) {
+			$time_string = '<time class="entry-date published" datetime="%1$s">%2$s</time><time class="updated" datetime="%3$s">%4$s</time>';
+		}
+		$time_string = sprintf(
+			$time_string,
+			esc_attr( get_the_date( DATE_W3C ) ),
+			esc_html( get_the_date() ),
+			esc_attr( get_the_modified_date( DATE_W3C ) ),
+			esc_html( get_the_modified_date() )
+		);
+		$posted_on = sprintf(
+			/* translators: %s: post date. */
+			esc_html_x( 'Posted on %s', 'post date', 'my-tailwind-theme' ),
+			'<a href="' . esc_url( get_permalink() ) . '" rel="bookmark">' . $time_string . '</a>'
+		);
+		echo '<span class="posted-on">' . $posted_on . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+endif;
+if ( ! function_exists( 'my_tailwind_theme_posted_by' ) ) :
+	/**
+	 * Prints HTML with meta information for the current author.
+	 */
+	function my_tailwind_theme_posted_by() {
+		$byline = sprintf(
+			/* translators: %s: post author. */
+			esc_html_x( 'by %s', 'post author', 'my-tailwind-theme' ),
+			'<span class="author vcard"><a class="url fn n" href="' . esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ) . '">' . esc_html( get_the_author() ) . '</a></span>'
+		);
+		echo '<span class="byline"> ' . $byline . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+endif;
+if ( ! function_exists( 'my_tailwind_theme_entry_footer' ) ) :
+	/**
+	 * Prints HTML with meta information for the categories, tags and comments.
+	 */
+	function my_tailwind_theme_entry_footer() {
+		// Hide category and tag text for pages.
+		if ( 'post' === get_post_type() ) {
+			/* translators: used between list items, there is a space after the comma */
+			$categories_list = get_the_category_list( esc_html__( ', ', 'my-tailwind-theme' ) );
+			if ( $categories_list ) {
+				/* translators: 1: list of categories. */
+				printf( '<span class="cat-links">' . esc_html__( 'Posted in %1$s', 'my-tailwind-theme' ) . '</span>', $categories_list ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			}
+			/* translators: used between list items, there is a space after the comma */
+			$tags_list = get_the_tag_list( '', esc_html_x( ', ', 'list item separator', 'my-tailwind-theme' ) );
+			if ( $tags_list ) {
+				/* translators: 1: list of tags. */
+				printf( '<span class="tags-links">' . esc_html__( 'Tagged %1$s', 'my-tailwind-theme' ) . '</span>', $tags_list ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			}
+		}
+		if ( ! is_single() && ! post_password_required() && ( comments_open() || get_comments_number() ) ) {
+			echo '<span class="comments-link">';
+			comments_popup_link(
+				sprintf(
+					wp_kses(
+						/* translators: %s: post title */
+						__( 'Leave a Comment<span class="screen-reader-text"> on %s</span>', 'my-tailwind-theme' ),
+						array(
+							'span' => array(
+								'class' => array(),
+							),
+						)
+					),
+					wp_kses_post( get_the_title() )
+				)
+			);
+			echo '</span>';
+		}
+		edit_post_link(
+			sprintf(
+				wp_kses(
+					/* translators: %s: Name of current post. Only visible to screen readers */
+					__( 'Edit <span class="screen-reader-text">%s</span>', 'my-tailwind-theme' ),
+					array(
+						'span' => array(
+							'class' => array(),
+						),
+					)
+				),
+				wp_kses_post( get_the_title() )
+			),
+			'<span class="edit-link">',
+			'</span>'
+		);
+	}
+endif;
+if ( ! function_exists( 'my_tailwind_theme_post_thumbnail' ) ) :
+	/**
+	 * Displays an optional post thumbnail.
+	 *
+	 * Wraps the post thumbnail in an anchor element on index views, or a div
+	 * element when on single views.
+	 */
+	function my_tailwind_theme_post_thumbnail() {
+		if ( post_password_required() || is_attachment() || ! has_post_thumbnail() ) {
+			return;
+		}
+		if ( is_singular() ) :
+			?>
+			<div class="post-thumbnail">
+				<?php the_post_thumbnail(); ?>
+			</div><!-- .post-thumbnail -->
+		<?php else : ?>
+			<a class="post-thumbnail" href="<?php the_permalink(); ?>" aria-hidden="true" tabindex="-1">
+				<?php
+					the_post_thumbnail(
+						'post-thumbnail',
+						array(
+							'alt' => the_title_attribute(
+								array(
+									'echo' => false,
+								)
+							),
+						)
+					);
+				?>
+			</a>
+			<?php
+		endif; // End is_singular().
+	}
+endif;
+if ( ! function_exists( 'wp_body_open' ) ) :
+	/**
+	 * Shim for sites older than 5.2.
+	 *
+	 * @link https://core.trac.wordpress.org/ticket/12563
+	 */
+	function wp_body_open() {
+		do_action( 'wp_body_open' );
+	}
+endif;
+</file>
+
+<file path="js/customizer.js">
+/* global wp, jQuery */
+/**
+ * File customizer.js.
+ *
+ * Theme Customizer enhancements for a better user experience.
+ *
+ * Contains handlers to make Theme Customizer preview reload changes asynchronously.
+ */
+( function( $ ) {
+	// Site title and description.
+	wp.customize( 'blogname', function( value ) {
+		value.bind( function( to ) {
+			$( '.site-title a' ).text( to );
+		} );
+	} );
+	wp.customize( 'blogdescription', function( value ) {
+		value.bind( function( to ) {
+			$( '.site-description' ).text( to );
+		} );
+	} );
+	// Header text color.
+	wp.customize( 'header_textcolor', function( value ) {
+		value.bind( function( to ) {
+			if ( 'blank' === to ) {
+				$( '.site-title, .site-description' ).css( {
+					clip: 'rect(1px, 1px, 1px, 1px)',
+					position: 'absolute',
+				} );
+			} else {
+				$( '.site-title, .site-description' ).css( {
+					clip: 'auto',
+					position: 'relative',
+				} );
+				$( '.site-title a, .site-description' ).css( {
+					color: to,
+				} );
+			}
+		} );
+	} );
+}( jQuery ) );
+</file>
+
+<file path="js/navigation.js">
+/**
+ * File navigation.js.
+ *
+ * Handles toggling the navigation menu for small screens and enables TAB key
+ * navigation support for dropdown menus.
+ */
+( function() {
+	const siteNavigation = document.getElementById( 'site-navigation' );
+	// Return early if the navigation doesn't exist.
+	if ( ! siteNavigation ) {
+		return;
+	}
+	const button = siteNavigation.getElementsByTagName( 'button' )[ 0 ];
+	// Return early if the button doesn't exist.
+	if ( 'undefined' === typeof button ) {
+		return;
+	}
+	const menu = siteNavigation.getElementsByTagName( 'ul' )[ 0 ];
+	// Hide menu toggle button if menu is empty and return early.
+	if ( 'undefined' === typeof menu ) {
+		button.style.display = 'none';
+		return;
+	}
+	if ( ! menu.classList.contains( 'nav-menu' ) ) {
+		menu.classList.add( 'nav-menu' );
+	}
+	// Toggle the .toggled class and the aria-expanded value each time the button is clicked.
+	button.addEventListener( 'click', function() {
+		siteNavigation.classList.toggle( 'toggled' );
+		if ( button.getAttribute( 'aria-expanded' ) === 'true' ) {
+			button.setAttribute( 'aria-expanded', 'false' );
+		} else {
+			button.setAttribute( 'aria-expanded', 'true' );
+		}
+	} );
+	// Remove the .toggled class and set aria-expanded to false when the user clicks outside the navigation.
+	document.addEventListener( 'click', function( event ) {
+		const isClickInside = siteNavigation.contains( event.target );
+		if ( ! isClickInside ) {
+			siteNavigation.classList.remove( 'toggled' );
+			button.setAttribute( 'aria-expanded', 'false' );
+		}
+	} );
+	// Get all the link elements within the menu.
+	const links = menu.getElementsByTagName( 'a' );
+	// Get all the link elements with children within the menu.
+	const linksWithChildren = menu.querySelectorAll( '.menu-item-has-children > a, .page_item_has_children > a' );
+	// Toggle focus each time a menu link is focused or blurred.
+	for ( const link of links ) {
+		link.addEventListener( 'focus', toggleFocus, true );
+		link.addEventListener( 'blur', toggleFocus, true );
+	}
+	// Toggle focus each time a menu link with children receive a touch event.
+	for ( const link of linksWithChildren ) {
+		link.addEventListener( 'touchstart', toggleFocus, false );
+	}
+	/**
+	 * Sets or removes .focus class on an element.
+	 */
+	function toggleFocus() {
+		if ( event.type === 'focus' || event.type === 'blur' ) {
+			let self = this;
+			// Move up through the ancestors of the current link until we hit .nav-menu.
+			while ( ! self.classList.contains( 'nav-menu' ) ) {
+				// On li elements toggle the class .focus.
+				if ( 'li' === self.tagName.toLowerCase() ) {
+					self.classList.toggle( 'focus' );
+				}
+				self = self.parentNode;
+			}
+		}
+		if ( event.type === 'touchstart' ) {
+			const menuItem = this.parentNode;
+			event.preventDefault();
+			for ( const link of menuItem.parentNode.children ) {
+				if ( menuItem !== link ) {
+					link.classList.remove( 'focus' );
+				}
+			}
+			menuItem.classList.toggle( 'focus' );
+		}
+	}
+}() );
+</file>
+
+<file path="languages/my-tailwind-theme.pot">
+# Copyright (C) 2020 Automattic
+# This file is distributed under the GNU General Public License v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: _s 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/_s\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2020-04-17T21:03:15+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.4.0\n"
+"X-Domain: _s\n"
+
+#. Theme Name of the theme
+msgid "_s"
+msgstr ""
+
+#. Theme URI of the theme
+msgid "https://underscores.me/"
+msgstr ""
+
+#. Description of the theme
+msgid "Hi. I'm a starter theme called <code>_s</code>, or <em>underscores</em>, if you like. I'm a theme meant for hacking so don't use me as a <em>Parent Theme</em>. Instead try turning me into the next, most awesome, WordPress theme out there. That's what I'm here for."
+msgstr ""
+
+#. Author of the theme
+msgid "Automattic"
+msgstr ""
+
+#. Author URI of the theme
+msgid "https://automattic.com/"
+msgstr ""
+
+#: 404.php:18
+msgid "Oops! That page can&rsquo;t be found."
+msgstr ""
+
+#: 404.php:22
+msgid "It looks like nothing was found at this location. Maybe try one of the links below or a search?"
+msgstr ""
+
+#: 404.php:31
+msgid "Most Used Categories"
+msgstr ""
+
+#. translators: %1$s: smiley
+#: 404.php:49
+msgid "Try looking in the monthly archives. %1$s"
+msgstr ""
+
+#. translators: 1: title.
+#: comments.php:35
+msgid "One thought on &ldquo;%1$s&rdquo;"
+msgstr ""
+
+#. translators: 1: comment count number, 2: title.
+#: comments.php:41
+msgctxt "comments title"
+msgid "%1$s thought on &ldquo;%2$s&rdquo;"
+msgid_plural "%1$s thoughts on &ldquo;%2$s&rdquo;"
+msgstr[0] ""
+msgstr[1] ""
+
+#: comments.php:68
+msgid "Comments are closed."
+msgstr ""
+
+#: footer.php:18
+msgid "https://wordpress.org/"
+msgstr ""
+
+#. translators: %s: CMS name, i.e. WordPress.
+#: footer.php:21
+msgid "Proudly powered by %s"
+msgstr ""
+
+#. translators: 1: Theme name, 2: Theme author.
+#: footer.php:27
+msgid "Theme: %1$s by %2$s."
+msgstr ""
+
+#: functions.php:53
+msgid "Primary"
+msgstr ""
+
+#: functions.php:130
+msgid "Sidebar"
+msgstr ""
+
+#: functions.php:132
+msgid "Add widgets here."
+msgstr ""
+
+#: header.php:26
+msgid "Skip to content"
+msgstr ""
+
+#: header.php:49
+msgid "Primary Menu"
+msgstr ""
+
+#. translators: %s: post date.
+#: inc/template-tags.php:30
+msgctxt "post date"
+msgid "Posted on %s"
+msgstr ""
+
+#. translators: %s: post author.
+#: inc/template-tags.php:46
+msgctxt "post author"
+msgid "by %s"
+msgstr ""
+
+#. translators: used between list items, there is a space after the comma
+#: inc/template-tags.php:63
+msgid ", "
+msgstr ""
+
+#. translators: 1: list of categories.
+#: inc/template-tags.php:66
+msgid "Posted in %1$s"
+msgstr ""
+
+#. translators: used between list items, there is a space after the comma
+#: inc/template-tags.php:70
+msgctxt "list item separator"
+msgid ", "
+msgstr ""
+
+#. translators: 1: list of tags.
+#: inc/template-tags.php:73
+msgid "Tagged %1$s"
+msgstr ""
+
+#. translators: %s: post title
+#: inc/template-tags.php:83
+msgid "Leave a Comment<span class=\"screen-reader-text\"> on %s</span>"
+msgstr ""
+
+#. translators: %s: Name of current post. Only visible to screen readers
+#: inc/template-tags.php:100
+#: template-parts/content-page.php:39
+msgid "Edit <span class=\"screen-reader-text\">%s</span>"
+msgstr ""
+
+#: inc/woocommerce.php:186
+msgid "View your shopping cart"
+msgstr ""
+
+#. translators: number of items in the mini cart.
+#: inc/woocommerce.php:190
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: search query.
+#: search.php:22
+msgid "Search Results for: %s"
+msgstr ""
+
+#: single.php:23
+msgid "Previous:"
+msgstr ""
+
+#: single.php:24
+msgid "Next:"
+msgstr ""
+
+#: template-parts/content-none.php:14
+msgid "Nothing Found"
+msgstr ""
+
+#. translators: 1: link to WP admin new post page.
+#: template-parts/content-none.php:24
+msgid "Ready to publish your first post? <a href=\"%1$s\">Get started here</a>."
+msgstr ""
+
+#: template-parts/content-none.php:37
+msgid "Sorry, but nothing matched your search terms. Please try again with some different keywords."
+msgstr ""
+
+#: template-parts/content-none.php:44
+msgid "It seems we can&rsquo;t find what you&rsquo;re looking for. Perhaps searching can help."
+msgstr ""
+
+#: template-parts/content-page.php:25
+#: template-parts/content.php:53
+msgid "Pages:"
+msgstr ""
+
+#. translators: %s: Name of current post. Only visible to screen readers
+#: template-parts/content.php:40
+msgid "Continue reading<span class=\"screen-reader-text\"> \"%s\"</span>"
+msgstr ""
+</file>
+
+<file path="languages/readme.txt">
+Place your theme language files in this directory.
+
+Please visit the following links to learn more about translating WordPress themes:
+
+https://make.wordpress.org/polyglots/teams/
+https://developer.wordpress.org/themes/functionality/localization/
+https://developer.wordpress.org/reference/functions/load_theme_textdomain/
+</file>
+
+<file path="tailwind/tailwind.config.js">
+export default {
+  content: [
+    "./**/*.php",
+    "./**/*.js",
+    "./wp-content/plugins/elementor/**/*.php"
+  ],
+  theme: {
+    extend: {
+      colors: {
+        brand: { DEFAULT: "oklch(56% 0.25 240)" }  // ► v4 OKLCH example
+      }
+    }
+  },
+  plugins: []
+}
+</file>
+
+<file path="template-parts/content-none.php">
+<?php
+/**
+ * Template part for displaying a message that posts cannot be found
+ *
+ * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
+ *
+ * @package My_Tailwind_Theme
+ */
+?>
+<section class="no-results not-found">
+	<header class="page-header">
+		<h1 class="page-title"><?php esc_html_e( 'Nothing Found', 'my-tailwind-theme' ); ?></h1>
+	</header><!-- .page-header -->
+	<div class="page-content">
+		<?php
+		if ( is_home() && current_user_can( 'publish_posts' ) ) :
+			printf(
+				'<p>' . wp_kses(
+					/* translators: 1: link to WP admin new post page. */
+					__( 'Ready to publish your first post? <a href="%1$s">Get started here</a>.', 'my-tailwind-theme' ),
+					array(
+						'a' => array(
+							'href' => array(),
+						),
+					)
+				) . '</p>',
+				esc_url( admin_url( 'post-new.php' ) )
+			);
+		elseif ( is_search() ) :
+			?>
+			<p><?php esc_html_e( 'Sorry, but nothing matched your search terms. Please try again with some different keywords.', 'my-tailwind-theme' ); ?></p>
+			<?php
+			get_search_form();
+		else :
+			?>
+			<p><?php esc_html_e( 'It seems we can&rsquo;t find what you&rsquo;re looking for. Perhaps searching can help.', 'my-tailwind-theme' ); ?></p>
+			<?php
+			get_search_form();
+		endif;
+		?>
+	</div><!-- .page-content -->
+</section><!-- .no-results -->
+</file>
+
+<file path="template-parts/content-page.php">
+<?php
+/**
+ * Template part for displaying page content in page.php
+ *
+ * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
+ *
+ * @package My_Tailwind_Theme
+ */
+?>
+<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
+	<header class="entry-header">
+		<?php the_title( '<h1 class="entry-title">', '</h1>' ); ?>
+	</header><!-- .entry-header -->
+	<?php my_tailwind_theme_post_thumbnail(); ?>
+	<div class="entry-content">
+		<?php
+		the_content();
+		wp_link_pages(
+			array(
+				'before' => '<div class="page-links">' . esc_html__( 'Pages:', 'my-tailwind-theme' ),
+				'after'  => '</div>',
+			)
+		);
+		?>
+	</div><!-- .entry-content -->
+	<?php if ( get_edit_post_link() ) : ?>
+		<footer class="entry-footer">
+			<?php
+			edit_post_link(
+				sprintf(
+					wp_kses(
+						/* translators: %s: Name of current post. Only visible to screen readers */
+						__( 'Edit <span class="screen-reader-text">%s</span>', 'my-tailwind-theme' ),
+						array(
+							'span' => array(
+								'class' => array(),
+							),
+						)
+					),
+					wp_kses_post( get_the_title() )
+				),
+				'<span class="edit-link">',
+				'</span>'
+			);
+			?>
+		</footer><!-- .entry-footer -->
+	<?php endif; ?>
+</article><!-- #post-<?php the_ID(); ?> -->
+</file>
+
+<file path="template-parts/content-search.php">
+<?php
+/**
+ * Template part for displaying results in search pages
+ *
+ * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
+ *
+ * @package My_Tailwind_Theme
+ */
+?>
+<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
+	<header class="entry-header">
+		<?php the_title( sprintf( '<h2 class="entry-title"><a href="%s" rel="bookmark">', esc_url( get_permalink() ) ), '</a></h2>' ); ?>
+		<?php if ( 'post' === get_post_type() ) : ?>
+		<div class="entry-meta">
+			<?php
+			my_tailwind_theme_posted_on();
+			my_tailwind_theme_posted_by();
+			?>
+		</div><!-- .entry-meta -->
+		<?php endif; ?>
+	</header><!-- .entry-header -->
+	<?php my_tailwind_theme_post_thumbnail(); ?>
+	<div class="entry-summary">
+		<?php the_excerpt(); ?>
+	</div><!-- .entry-summary -->
+	<footer class="entry-footer">
+		<?php my_tailwind_theme_entry_footer(); ?>
+	</footer><!-- .entry-footer -->
+</article><!-- #post-<?php the_ID(); ?> -->
+</file>
+
+<file path="template-parts/content.php">
+<?php
+/**
+ * Template part for displaying posts
+ *
+ * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
+ *
+ * @package My_Tailwind_Theme
+ */
+?>
+<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
+	<header class="entry-header">
+		<?php
+		if ( is_singular() ) :
+			the_title( '<h1 class="entry-title">', '</h1>' );
+		else :
+			the_title( '<h2 class="entry-title"><a href="' . esc_url( get_permalink() ) . '" rel="bookmark">', '</a></h2>' );
+		endif;
+		if ( 'post' === get_post_type() ) :
+			?>
+			<div class="entry-meta">
+				<?php
+				my_tailwind_theme_posted_on();
+				my_tailwind_theme_posted_by();
+				?>
+			</div><!-- .entry-meta -->
+		<?php endif; ?>
+	</header><!-- .entry-header -->
+	<?php my_tailwind_theme_post_thumbnail(); ?>
+	<div class="entry-content">
+		<?php
+		the_content(
+			sprintf(
+				wp_kses(
+					/* translators: %s: Name of current post. Only visible to screen readers */
+					__( 'Continue reading<span class="screen-reader-text"> "%s"</span>', 'my-tailwind-theme' ),
+					array(
+						'span' => array(
+							'class' => array(),
+						),
+					)
+				),
+				wp_kses_post( get_the_title() )
+			)
+		);
+		wp_link_pages(
+			array(
+				'before' => '<div class="page-links">' . esc_html__( 'Pages:', 'my-tailwind-theme' ),
+				'after'  => '</div>',
+			)
+		);
+		?>
+	</div><!-- .entry-content -->
+	<footer class="entry-footer">
+		<?php my_tailwind_theme_entry_footer(); ?>
+	</footer><!-- .entry-footer -->
+</article><!-- #post-<?php the_ID(); ?> -->
+</file>
+
+</files>
+
+<instruction>
+## THIS TASK
+
+3 Enqueue Tailwind (functions.php)
+php
+Copy
+Edit
+add_action( 'wp_enqueue_scripts', function () {
+    $path = 'assets/css/tailwind.css';
+    wp_enqueue_style(
+        'my-tailwind',
+        get_theme_file_uri( $path ),
+        [],
+        filemtime( get_theme_file_path( $path ) )
+    );
+} );
+
+add_action( 'elementor/editor/after_enqueue_styles', function () {
+    wp_enqueue_style( 'my-tailwind' );  // Tailwind inside Elementor canvas
+} );
+4 ACF Block folder
+pgsql
+Copy
+Edit
+blocks/hero-banner/
+│  block.json
+│  index.php
+block.json (WP 6.4+)
+jsonc
+Copy
+Edit
+{
+  "apiVersion": 2,
+  "name": "mytheme/hero-banner",
+  "title": "Hero Banner",
+  "style": "my-tailwind",
+  "category": "formatting",
+  "supports": { "align": ["full"] },
+  "acf": { "mode": "preview", "renderTemplate": "index.php" }
+}
+index.php
+php
+Copy
+Edit
+<?php
+$title = get_field( 'title' ) ?: 'Give me a title';
+$bg    = get_field( 'background_image' );
+$cta   = [ 'text' => get_field( 'cta_text' ), 'url' => get_field( 'cta_url' ) ];
+?>
+<section class="relative isolate">
+  <?php if ( $bg ) : ?>
+    <img src="<?= esc_url( $bg['url'] ); ?>"
+         alt=""
+         class="absolute inset-0 h-full w-full object-cover opacity-70" />
+  <?php endif; ?>
+
+  <div class="relative z-10 mx-auto max-w-5xl px-6 py-24 text-center">
+    <h1 class="font-bold text-4xl md:text-6xl text-white drop-shadow">
+      <?= esc_html( $title ); ?>
+    </h1>
+
+    <?php if ( $cta['text'] ) : ?>
+      <a href="<?= esc_url( $cta['url'] ); ?>"
+         class="mt-8 inline-block rounded-lg bg-brand px-8 py-3
+                font-semibold text-white shadow-lg hover:scale-105
+                transition-transform">
+         <?= esc_html( $cta['text'] ); ?>
+      </a>
+    <?php endif; ?>
+  </div>
+</section>
+All classes are pure Tailwind v4; you can now leverage new OKLCH-based design tokens in utilities like bg-brand.
+
+5 Register the block (functions.php)
+php
+Copy
+Edit
+add_action( 'acf/init', function () {
+    acf_register_block_type( [
+        'name'            => 'hero-banner',
+        'title'           => __( 'Hero Banner', 'my-theme' ),
+        'style'           => 'my-tailwind',
+        'render_template' => 'blocks/hero-banner/index.php',
+        'category'        => 'formatting',
+        'supports'        => [ 'align' => [ 'full' ] ],
+    ] );
+} );
+6 Create ACF fields
+Admin → Custom Fields → Add New:
+
+Field	Type
+title	Text
+background_image	Image
+cta_text	Text
+cta_url	URL
+
+Location: Block → is equal to → Hero Banner.
+
+7 Use it
+Gutenberg: insert Hero Banner block.
+Elementor: drag Block widget → pick Hero Banner.
+
+## END THIS TASK
+
+## GUIDLINES For producing a result
+You are an expert software engineer.
+
+You are tasked with following my instructions.
+
+Use the included project instructions as a general guide.
+
+You will respond with only an XML section.
+
+Here are some notes on how you should respond in the summary section:
+
+- Provide a brief overall summary
+- Provide a 1-sentence summary for each file changed and why.
+- Provide a 1-sentence summary for each file deleted and why.
+- Format this section as markdown.
+
+Here are some notes on how you should respond in the XML section:
+
+- Respond with the XML and nothing else
+- Include all of the changed files
+- Specify each file operation with CREATE, UPDATE, or DELETE
+- If it is a CREATE or UPDATE include the full file code. Do not get lazy.
+- Each file should include a brief change summary.
+- Include the full file path
+- I am going to copy/paste that entire XML section into a parser to automatically apply the changes you made, so put the XML block inside a markdown codeblock.
+- Make sure to enclose the code with ![CDATA[__CODE HERE__]]
+
+Here is how you should structure the XML:
+
+<code_changes>
+<changed_files>
+<file>
+<file_summary>**BRIEF CHANGE SUMMARY HERE**</file_summary>
+<file_operation>**FILE OPERATION HERE**</file_operation>
+<file_path>**FILE PATH HERE**</file_path>
+<file_code><![CDATA[
+__FULL FILE CODE HERE__
+]]></file_code>
+</file>
+**REMAINING FILES HERE**
+</changed_files>
+</code_changes>
+
+So the XML section will be:
+
+```xml
+__XML HERE__
+```
+
+## END GUIDLINES For how you work
+
+# Python Project Guidelines
+
+## Overview
+This is a Wordpress Theme project.
+
+## Tech Stack
+- Framework: Wordpress + Tailwind CSS
+- Language: node + PHP
+- Package Manager: npm
+
+## Rules
+Follow these rules when building the project.
+
+### General Rules
+- Use absolute imports for anything within the project unless otherwise specified
+- Dont update third-party libraries unless otherwise specified
+- Write components and functions with documentation
+- Aim for roughly 30 lines of code per component/function
+- Keep logic and operators simple and pleasant to read
+
+
+### Directory Structure
+Place logic and code in the lib directory.
+
+### Environment Rules
+- If you update environment variables, update the `.env.example` file
+- All environment variables should go in `.env` for local development
+- Do not expose sensitive environment variables
+</instruction>

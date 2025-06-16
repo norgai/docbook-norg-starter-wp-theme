@@ -1,0 +1,182 @@
+## THIS TASK
+
+3 Enqueue Tailwind (functions.php)
+php
+Copy
+Edit
+add_action( 'wp_enqueue_scripts', function () {
+    $path = 'assets/css/tailwind.css';
+    wp_enqueue_style(
+        'my-tailwind',
+        get_theme_file_uri( $path ),
+        [],
+        filemtime( get_theme_file_path( $path ) )
+    );
+} );
+
+add_action( 'elementor/editor/after_enqueue_styles', function () {
+    wp_enqueue_style( 'my-tailwind' );  // Tailwind inside Elementor canvas
+} );
+4 ACF Block folder
+pgsql
+Copy
+Edit
+blocks/hero-banner/
+│  block.json
+│  index.php
+block.json (WP 6.4+)
+jsonc
+Copy
+Edit
+{
+  "apiVersion": 2,
+  "name": "mytheme/hero-banner",
+  "title": "Hero Banner",
+  "style": "my-tailwind",
+  "category": "formatting",
+  "supports": { "align": ["full"] },
+  "acf": { "mode": "preview", "renderTemplate": "index.php" }
+}
+index.php
+php
+Copy
+Edit
+<?php
+$title = get_field( 'title' ) ?: 'Give me a title';
+$bg    = get_field( 'background_image' );
+$cta   = [ 'text' => get_field( 'cta_text' ), 'url' => get_field( 'cta_url' ) ];
+?>
+<section class="relative isolate">
+  <?php if ( $bg ) : ?>
+    <img src="<?= esc_url( $bg['url'] ); ?>"
+         alt=""
+         class="absolute inset-0 h-full w-full object-cover opacity-70" />
+  <?php endif; ?>
+
+  <div class="relative z-10 mx-auto max-w-5xl px-6 py-24 text-center">
+    <h1 class="font-bold text-4xl md:text-6xl text-white drop-shadow">
+      <?= esc_html( $title ); ?>
+    </h1>
+
+    <?php if ( $cta['text'] ) : ?>
+      <a href="<?= esc_url( $cta['url'] ); ?>"
+         class="mt-8 inline-block rounded-lg bg-brand px-8 py-3
+                font-semibold text-white shadow-lg hover:scale-105
+                transition-transform">
+         <?= esc_html( $cta['text'] ); ?>
+      </a>
+    <?php endif; ?>
+  </div>
+</section>
+All classes are pure Tailwind v4; you can now leverage new OKLCH-based design tokens in utilities like bg-brand.
+
+5 Register the block (functions.php)
+php
+Copy
+Edit
+add_action( 'acf/init', function () {
+    acf_register_block_type( [
+        'name'            => 'hero-banner',
+        'title'           => __( 'Hero Banner', 'my-theme' ),
+        'style'           => 'my-tailwind',
+        'render_template' => 'blocks/hero-banner/index.php',
+        'category'        => 'formatting',
+        'supports'        => [ 'align' => [ 'full' ] ],
+    ] );
+} );
+6 Create ACF fields
+Admin → Custom Fields → Add New:
+
+Field	Type
+title	Text
+background_image	Image
+cta_text	Text
+cta_url	URL
+
+Location: Block → is equal to → Hero Banner.
+
+7 Use it
+Gutenberg: insert Hero Banner block.
+Elementor: drag Block widget → pick Hero Banner.
+
+## END THIS TASK
+
+## GUIDLINES For producing a result
+You are an expert software engineer.
+
+You are tasked with following my instructions.
+
+Use the included project instructions as a general guide.
+
+You will respond with only an XML section.
+
+Here are some notes on how you should respond in the summary section:
+
+- Provide a brief overall summary
+- Provide a 1-sentence summary for each file changed and why.
+- Provide a 1-sentence summary for each file deleted and why.
+- Format this section as markdown.
+
+Here are some notes on how you should respond in the XML section:
+
+- Respond with the XML and nothing else
+- Include all of the changed files
+- Specify each file operation with CREATE, UPDATE, or DELETE
+- If it is a CREATE or UPDATE include the full file code. Do not get lazy.
+- Each file should include a brief change summary.
+- Include the full file path
+- I am going to copy/paste that entire XML section into a parser to automatically apply the changes you made, so put the XML block inside a markdown codeblock.
+- Make sure to enclose the code with ![CDATA[__CODE HERE__]]
+
+Here is how you should structure the XML:
+
+<code_changes>
+<changed_files>
+<file>
+<file_summary>**BRIEF CHANGE SUMMARY HERE**</file_summary>
+<file_operation>**FILE OPERATION HERE**</file_operation>
+<file_path>**FILE PATH HERE**</file_path>
+<file_code><![CDATA[
+__FULL FILE CODE HERE__
+]]></file_code>
+</file>
+**REMAINING FILES HERE**
+</changed_files>
+</code_changes>
+
+So the XML section will be:
+
+```xml
+__XML HERE__
+```
+
+## END GUIDLINES For how you work
+
+# Python Project Guidelines
+
+## Overview
+This is a Wordpress Theme project.
+
+## Tech Stack
+- Framework: Wordpress + Tailwind CSS
+- Language: node + PHP
+- Package Manager: npm
+
+## Rules
+Follow these rules when building the project.
+
+### General Rules
+- Use absolute imports for anything within the project unless otherwise specified
+- Dont update third-party libraries unless otherwise specified
+- Write components and functions with documentation
+- Aim for roughly 30 lines of code per component/function
+- Keep logic and operators simple and pleasant to read
+
+
+### Directory Structure
+Place logic and code in the lib directory.
+
+### Environment Rules
+- If you update environment variables, update the `.env.example` file
+- All environment variables should go in `.env` for local development
+- Do not expose sensitive environment variables

@@ -1,0 +1,22 @@
+{
+  "name": "my-tailwind-theme",
+  "version": "1.0.0",
+  "description": "WordPress theme with Tailwind CSS",
+  "main": "index.js",
+  "scripts": {
+    "build": "npx @tailwindcss/cli -i ./tailwind/input.css -o ./tailwind/output.css --watch",
+    "watch": "npx @tailwindcss/cli -i ./tailwind/input.css -o ./tailwind/output.css --watch"
+  },
+  "keywords": [
+    "wordpress",
+    "theme",
+    "tailwind"
+  ],
+  "author": "",
+  "license": "GPL-2.0-or-later",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.10",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^4.1.10"
+  }
+}
