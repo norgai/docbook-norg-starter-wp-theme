@@ -1,0 +1,9 @@
+{
+  "apiVersion": 2,
+  "name": "mytheme/hero-banner",
+  "title": "Hero Banner",
+  "style": "my-tailwind",
+  "category": "formatting",
+  "supports": { "align": ["full"] },
+  "acf": { "mode": "preview", "renderTemplate": "index.php" }
+}

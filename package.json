@@ -4,8 +4,8 @@
   "description": "WordPress theme with Tailwind CSS",
   "main": "index.js",
   "scripts": {
-    "build": "npx @tailwindcss/cli -i ./tailwind/input.css -o ./tailwind/output.css --watch",
-    "watch": "npx @tailwindcss/cli -i ./tailwind/input.css -o ./tailwind/output.css --watch"
+    "build": "npx @tailwindcss/cli -i ./tailwind/input.css -o ./assets/css/tailwind.css",
+    "watch": "npx @tailwindcss/cli -i ./tailwind/input.css -o ./assets/css/tailwind.css --watch"
   },
   "keywords": [
     "wordpress",

@@ -150,6 +150,40 @@ function my_tailwind_theme_scripts() {
 add_action( 'wp_enqueue_scripts', 'my_tailwind_theme_scripts' );
 
 /**
+ * Enqueue Tailwind CSS
+ */
+add_action( 'wp_enqueue_scripts', function () {
+    $path = 'assets/css/tailwind.css';
+    wp_enqueue_style(
+        'my-tailwind',
+        get_theme_file_uri( $path ),
+        [],
+        filemtime( get_theme_file_path( $path ) )
+    );
+} );
+
+/**
+ * Enqueue Tailwind CSS in Elementor editor
+ */
+add_action( 'elementor/editor/after_enqueue_styles', function () {
+    wp_enqueue_style( 'my-tailwind' );  // Tailwind inside Elementor canvas
+} );
+
+/**
+ * Register ACF blocks
+ */
+add_action( 'acf/init', function () {
+    acf_register_block_type( [
+        'name'            => 'hero-banner',
+        'title'           => __( 'Hero Banner', 'my-theme' ),
+        'style'           => 'my-tailwind',
+        'render_template' => 'blocks/hero-banner/index.php',
+        'category'        => 'formatting',
+        'supports'        => [ 'align' => [ 'full' ] ],
+    ] );
+} );
+
+/**
  * Implement the Custom Header feature.
  */
 require get_template_directory() . '/inc/custom-header.php';
@@ -175,4 +209,3 @@ require get_template_directory() . '/inc/customizer.php';
 if ( defined( 'JETPACK__VERSION' ) ) {
 	require get_template_directory() . '/inc/jetpack.php';
 }
-
