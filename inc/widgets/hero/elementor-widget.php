@@ -14,7 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Hero Banner Widget
  */
 class My_Tailwind_Theme_Hero_Banner_Widget extends \Elementor\Widget_Base {
-
 	/**
 	 * Get widget name.
 	 *
@@ -64,7 +63,6 @@ class My_Tailwind_Theme_Hero_Banner_Widget extends \Elementor\Widget_Base {
 	 * Register widget controls.
 	 */
 	protected function register_controls() {
-
 		// Content Section
 		$this->start_controls_section(
 			'content_section',
@@ -190,7 +188,7 @@ class My_Tailwind_Theme_Hero_Banner_Widget extends \Elementor\Widget_Base {
 	protected function render() {
 		$settings = $this->get_settings_for_display();
 
-		// Prepare the data for the ACF block template
+		// Prepare the data for the template
 		$title = $settings['title'];
 		$bg    = ! empty( $settings['background_image']['url'] ) ? $settings['background_image'] : null;
 		$cta   = [
@@ -198,33 +196,19 @@ class My_Tailwind_Theme_Hero_Banner_Widget extends \Elementor\Widget_Base {
 			'url'  => $settings['cta_url']['url'],
 		];
 
-		// Use the same template as the ACF block
+		// Additional data for Elementor
+		$elementor_data = [
+			'is_external' => $settings['cta_url']['is_external'],
+			'nofollow'    => $settings['cta_url']['nofollow'],
+		];
+
 		?>
 		<div class="hero-banner-wrapper">
-			<section class="relative isolate">
-				<?php if ( $bg ) : ?>
-					<img src="<?php echo esc_url( $bg['url'] ); ?>"
-						 alt=""
-						 class="absolute inset-0 h-full w-full object-cover opacity-70" />
-				<?php endif; ?>
-				<div class="relative z-10 mx-auto max-w-5xl px-6 py-24 text-center">
-					<h1 class="font-bold text-4xl md:text-6xl text-white drop-shadow">
-						<?php echo esc_html( $title ); ?>
-					</h1>
-					<?php if ( $cta['text'] && $cta['url'] ) : ?>
-						<a href="<?php echo esc_url( $cta['url'] ); ?>"
-						   class="mt-8 inline-block rounded-lg bg-brand px-8 py-3
-								  font-semibold text-white shadow-lg hover:scale-105
-								  transition-transform"
-						   <?php echo $settings['cta_url']['is_external'] ? 'target="_blank"' : ''; ?>
-						   <?php echo $settings['cta_url']['nofollow'] ? 'rel="nofollow"' : ''; ?>>
-							<?php echo esc_html( $cta['text'] ); ?>
-						</a>
-					<?php endif; ?>
-				</div>
-			</section>
+			<?php
+			// Include the shared template
+			include __DIR__ . '/template.php';
+			?>
 		</div>
-
 		<style>
 			.hero-banner-wrapper {
 				position: relative;

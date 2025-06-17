@@ -5,5 +5,5 @@
   "style": "my-tailwind",
   "category": "formatting",
   "supports": { "align": ["full"] },
-  "acf": { "mode": "preview", "renderTemplate": "index.php" }
+  "acf": { "mode": "preview", "renderTemplate": "template.php" }
 }

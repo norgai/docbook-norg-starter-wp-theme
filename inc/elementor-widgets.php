@@ -28,7 +28,7 @@ add_action( 'init', 'my_tailwind_theme_register_elementor_widgets' );
  * Register Hero Banner widget
  */
 function my_tailwind_theme_register_hero_banner_widget( $widgets_manager ) {
-	require_once get_template_directory() . '/inc/widgets/hero-banner-widget.php';
+	require_once get_template_directory() . '/inc/widgets/hero/elementor-widget.php';
 	$widgets_manager->register( new \My_Tailwind_Theme_Hero_Banner_Widget() );
 }
 
