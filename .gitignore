@@ -1,2 +1,38 @@
+# Dependencies
 node_modules/
-repomix-output.xml
+vendor/
+
+# Build files
+assets/css/tailwind.css
+assets/css/tailwind.css.map
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*.prompt
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+.env
+.env.local
+
+# WordPress
+wp-config.php
+wp-content/uploads/
+wp-content/upgrade/
+wp-content/backup-db/
+wp-content/backups/
+wp-content/blogs.dir/
+wp-content/cache/
+wp-content/advanced-cache.php
+wp-content/wp-cache-config.php

@@ -4,7 +4,8 @@
   "description": "WordPress theme with Tailwind CSS",
   "main": "index.js",
   "scripts": {
-    "build": "npx @tailwindcss/cli -i ./tailwind/input.css -o ./assets/css/tailwind.css",
+    "dev": "npx @tailwindcss/cli -i ./tailwind/input.css -o ./assets/css/tailwind.css --watch",
+    "build": "npx @tailwindcss/cli -i ./tailwind/input.css -o ./assets/css/tailwind.css --minify",
     "watch": "npx @tailwindcss/cli -i ./tailwind/input.css -o ./assets/css/tailwind.css --watch",
     "repomix:component:copy": "cp -f ai_knowledge/repo_reserve/component/repomix-base.prompt ./ && cp -f ai_knowledge/repo_reserve/component/repomix.config.json ./",
     "repomix": "cp -f ./ai_knowledge/repo_reserve/workspace/repomix-base.prompt ./ && cp -f ./ai_knowledge/repo_reserve/workspace/repomix.config.json ./ && repomix"

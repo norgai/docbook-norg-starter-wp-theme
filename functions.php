@@ -21,29 +21,29 @@ if ( ! defined( '_S_VERSION' ) ) {
  */
 function my_tailwind_theme_setup() {
 	/*
-		* Make theme available for translation.
+	 * Make theme available for translation.
 		* Translations can be filed in the /languages/ directory.
 		* If you're building a theme based on My Tailwind Theme, use a find and replace
 		* to change 'my-tailwind-theme' to the name of your theme in all the template files.
-		*/
+	 */
 	load_theme_textdomain( 'my-tailwind-theme', get_template_directory() . '/languages' );
 
 	// Add default posts and comments RSS feed links to head.
 	add_theme_support( 'automatic-feed-links' );
 
 	/*
-		* Let WordPress manage the document title.
+	 * Let WordPress manage the document title.
 		* By adding theme support, we declare that this theme does not use a
 		* hard-coded <title> tag in the document head, and expect WordPress to
 		* provide it for us.
-		*/
+	 */
 	add_theme_support( 'title-tag' );
 
 	/*
-		* Enable support for Post Thumbnails on posts and pages.
+	 * Enable support for Post Thumbnails on posts and pages.
 		*
 		* @link https://developer.wordpress.org/themes/functionality/featured-images-post-thumbnails/
-		*/
+	 */
 	add_theme_support( 'post-thumbnails' );
 
 	// This theme uses wp_nav_menu() in one location.
@@ -54,9 +54,9 @@ function my_tailwind_theme_setup() {
 	);
 
 	/*
-		* Switch default core markup for search form, comment form, and comments
-		* to output valid HTML5.
-		*/
+	 * Switch default core markup for search form, comment form, and comments
+	 * to output valid HTML5.
+	 */
 	add_theme_support(
 		'html5',
 		array(
@@ -99,6 +99,12 @@ function my_tailwind_theme_setup() {
 			'flex-height' => true,
 		)
 	);
+
+	// Add support for Block Styles.
+	add_theme_support( 'wp-block-styles' );
+
+	// Add support for full and wide align images.
+	add_theme_support( 'align-wide' );
 }
 add_action( 'after_setup_theme', 'my_tailwind_theme_setup' );
 
@@ -110,7 +116,7 @@ add_action( 'after_setup_theme', 'my_tailwind_theme_setup' );
  * @global int $content_width
  */
 function my_tailwind_theme_content_width() {
-	$GLOBALS['content_width'] = apply_filters( 'my_tailwind_theme_content_width', 640 );
+	$GLOBALS['content_width'] = apply_filters( 'my_tailwind_theme_content_width', 1920 );
 }
 add_action( 'after_setup_theme', 'my_tailwind_theme_content_width', 0 );
 
@@ -138,10 +144,25 @@ add_action( 'widgets_init', 'my_tailwind_theme_widgets_init' );
  * Enqueue scripts and styles.
  */
 function my_tailwind_theme_scripts() {
+	// Enqueue the main theme stylesheet (for theme info only)
 	wp_enqueue_style( 'my-tailwind-theme-style', get_stylesheet_uri(), array(), _S_VERSION );
-	wp_style_add_data( 'my-tailwind-theme-style', 'rtl', 'replace' );
 
-	wp_enqueue_script( 'my-tailwind-theme-navigation', get_template_directory_uri() . '/js/navigation.js', array(), _S_VERSION, true );
+	// Enqueue Tailwind CSS (compiled version)
+	wp_enqueue_style( 
+		'my-tailwind-theme-tailwind', 
+		get_template_directory_uri() . '/assets/css/tailwind.css', 
+		array(), 
+		filemtime( get_template_directory() . '/assets/css/tailwind.css' ) // Auto-bust cache when file changes
+	);
+
+	// Enqueue theme navigation script
+	wp_enqueue_script( 
+		'my-tailwind-theme-navigation', 
+		get_template_directory_uri() . '/js/navigation.js', 
+		array(), 
+		_S_VERSION, 
+		true 
+	);
 
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );
@@ -150,9 +171,17 @@ function my_tailwind_theme_scripts() {
 add_action( 'wp_enqueue_scripts', 'my_tailwind_theme_scripts' );
 
 /**
- * Implement the Custom Header feature.
+ * Load Google Fonts
  */
-require get_template_directory() . '/inc/custom-header.php';
+function my_tailwind_theme_google_fonts() {
+	wp_enqueue_style( 
+		'my-tailwind-theme-google-fonts', 
+		'https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&display=swap', 
+		array(), 
+		null 
+	);
+}
+add_action( 'wp_enqueue_scripts', 'my_tailwind_theme_google_fonts' );
 
 /**
  * Custom template tags for this theme.
@@ -185,5 +214,5 @@ require get_template_directory() . '/inc/acf-blocks.php';
  * Load Elementor Widgets.
  */
 if ( did_action( 'elementor/loaded' ) ) {
-	require get_template_directory() . '/inc/elementor-widgets.php';
+require get_template_directory() . '/inc/elementor-widgets.php';
 }
